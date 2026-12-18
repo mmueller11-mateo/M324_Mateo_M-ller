@@ -1,6 +1,6 @@
 name: AI Test (GitHub Models)
 
-# Manual trigger for testing 
+# Manual trigger for testing
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +9,7 @@ on:
         required: true
         default: "In two sentences, explain what a CI/CD pipeline is."
 
-# Least privilege: read the repo, call GitHub Models.  
+# Least privilege: read the repo, call GitHub Models.
 permissions:
   contents: read
   models: read
@@ -17,7 +17,7 @@ permissions:
 jobs:
   ask-model:
     runs-on: ubuntu-latest
-    timeout-minutes: 5    
+    timeout-minutes: 5
 
     steps:
       - name: Call the model
