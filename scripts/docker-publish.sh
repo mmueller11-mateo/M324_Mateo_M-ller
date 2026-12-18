@@ -5,7 +5,7 @@ set -euo pipefail
 : "${EVENT_NAME:?EVENT_NAME is missing}"
 : "${COMMIT_SHA:?COMMIT_SHA is missing}"
 
-IMAGE="$DOCKERHUB_USERNAME/m324-app"
+IMAGE="$DOCKERHUB_USERNAME/mmueller11-m324-app"
 
 docker build -t "$IMAGE:latest" -t "$IMAGE:$COMMIT_SHA" docker-recap2
 
