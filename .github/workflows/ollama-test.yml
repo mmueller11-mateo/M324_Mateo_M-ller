@@ -1,0 +1,54 @@
+name: AI Test (Ollama)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama model tag"
+        required: true
+        default: "qwen3:4b"
+      prompt:
+        description: "Prompt to send to the model"
+        required: true
+        default: 'How many times does the letter "r" appear in "strawberry, raspberry, and blackberry"?'
+
+permissions:
+  contents: read
+
+jobs:
+  ask-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Install Ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start server and pull model
+        run: |
+          nohup ollama serve > ollama.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -s http://localhost:11434 > /dev/null && break
+            sleep 2
+          done
+          ollama pull "${{ inputs.model }}"
+
+      - name: Run prompt
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          START=$(date +%s)
+          RESPONSE=$(jq -n --arg m "$MODEL" --arg p "$PROMPT" \
+            '{model:$m, prompt:$p, stream:false}' \
+            | curl -s http://localhost:11434/api/generate -d @- \
+            | jq -r '.response')
+          END=$(date +%s)
+          {
+            echo "## Model response ($MODEL)"
+            echo
+            echo "$RESPONSE"
+            echo
+            echo "_Run time of inference: $((END-START)) s_"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$RESPONSE"
