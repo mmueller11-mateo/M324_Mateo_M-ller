@@ -19,7 +19,7 @@ permissions:
 jobs:
   ask-model:
     runs-on: ubuntu-latest
-    timeout-minutes: 10   # hard cap on billed minutes (private repos)
+    timeout-minutes: 10 # hard cap on billed minutes (private repos)
 
     steps:
       # Cache downloaded models so repeat runs skip the pull.
